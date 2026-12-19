@@ -61,7 +61,17 @@
     } catch (e) { /* fica só no navegador */ }
   })();
 
-  const todasQuestoes = () => QUESTOES.concat(S.custom || []);
+  // Questões reais de provas da Fuvest: normaliza para o formato interno (correta primeiro).
+  const PROVA_REAL = (window.PROVAS_REAIS || [])[0];
+  const REAIS = (window.QUESTOES_REAIS || []).map(q => {
+    const ci = LETRAS.indexOf(q.c);
+    return {
+      id: `${PROVA_REAL.id}-q${String(q.n).padStart(2, '0')}`, tema: q.tema, dif: q.dif, enun: q.enun, cod: q.cod,
+      alt: [q.alt[ci]].concat(q.alt.filter((_, i) => i !== ci)), exp: q.exp, ci, n: q.n, real: true,
+      fonte: `Fuvest 2025 · Téc. Informática USP · Q${String(q.n).padStart(2, '0')}`
+    };
+  });
+  const todasQuestoes = () => QUESTOES.concat(REAIS, S.custom || []);
   const questaoPorId = id => todasQuestoes().find(q => q.id === id);
   const peso = t => (S.pesos[t.id] ?? t.peso);
 
@@ -186,8 +196,11 @@
 
   // ================= Componente: questão =================
   // Prepara uma questão para exibição: embaralha alternativas e guarda a posição da correta.
-  function preparar(q) {
-    const perm = shuffle([0, 1, 2, 3, 4].slice(0, q.alt.length));
+  // ordemOriginal: questões reais mantêm as alternativas exatamente como na prova (A–E originais).
+  function preparar(q, ordemOriginal) {
+    const perm = ordemOriginal && q.real
+      ? [0, 1, 2, 3, 4].map(i => (i === q.ci ? 0 : i < q.ci ? i + 1 : i))
+      : shuffle([0, 1, 2, 3, 4].slice(0, q.alt.length));
     return { q, perm, correta: perm.indexOf(0) };
   }
 
@@ -196,7 +209,7 @@
     const dif = ['', 'fácil', 'médio', 'difícil'][q.dif || 2];
     return `
       <div class="card questao">
-        <div class="q-meta">${cab || ''}<span class="tag">${esc(temaNome(q.tema))}</span><span class="tag t-${q.dif || 2}">${dif}</span>${q.fonte ? `<span class="tag">${esc(q.fonte)}</span>` : ''}${q.gerada ? '<span class="tag">gerada</span>' : ''}</div>
+        <div class="q-meta">${cab || ''}<span class="tag">${esc(temaNome(q.tema))}</span><span class="tag t-${q.dif || 2}">${dif}</span>${q.fonte ? `<span class="tag ${q.real ? 'real' : ''}">${q.real ? '★ ' : ''}${esc(q.fonte)}</span>` : ''}${q.gerada ? '<span class="tag">gerada</span>' : ''}</div>
         <p class="enun">${esc(q.enun)}</p>
         ${q.cod ? `<pre class="cod">${esc(q.cod)}</pre>` : ''}
         <ol class="alts">
@@ -258,6 +271,16 @@
         <p class="dica">Método: revisão primeiro (consolida memória), depois os temas mais fracos e de maior peso, e por último o resumo para fechar lacunas. Errou? A questão volta automaticamente na revisão.</p>
       </section>
 
+      ${PROVA_REAL ? (() => { const tot = PROVA_REAL.distribuicao.reduce((s, x) => s + x[1], 0); const mx = Math.max(...PROVA_REAL.distribuicao.map(x => x[1]));
+        const sr = REAIS.reduce((o, q) => { const r = S.q[q.id]; if (r) { o.v++; o.a += r.ult ? 1 : 0; } return o; }, { v: 0, a: 0 });
+        return `<section class="card">
+        <h2>Raio-X da prova real: ${esc(PROVA_REAL.nome)}</h2>
+        <p class="dica">Quantas das 60 questões objetivas caíram de cada assunto. Bancos de dados, programação e desenvolvimento web não foram cobrados nesse cargo.</p>
+        <div class="raio">${PROVA_REAL.distribuicao.map(([nome, q]) => `<div class="raio-l"><span>${esc(nome)}</span><div class="raio-b"><div style="width:${(q / mx) * 100}%"></div></div><b>${q}</b><small>${pct(q, tot)}%</small></div>`).join('')}</div>
+        <p>Questões reais no app: <b>${REAIS.length}</b> · já respondidas: <b>${sr.v}</b>${sr.v ? ` · acertou na última tentativa: <b>${pct(sr.a, sr.v)}%</b>` : ''}</p>
+        <div class="acoes"><button class="btn" data-ir="simulado">Refazer a prova real</button> <button class="btn sec" data-reais="1">Treinar só questões reais</button></div>
+      </section>`; })() : ''}
+
       <section class="card">
         <h2>Desempenho por tema</h2>
         <p class="dica">Ajuste o <b>peso</b> (0 a 3) de acordo com o edital do seu concurso — 0 tira o tema do plano.</p>
@@ -291,9 +314,10 @@
     `;
 
     main.onclick = e => {
-      const t = e.target.closest('[data-treinar],[data-ir],[data-resumo]');
+      const t = e.target.closest('[data-treinar],[data-ir],[data-resumo],[data-reais]');
       if (!t) return;
-      if (t.dataset.treinar) ir('treino', { tema: t.dataset.treinar, auto: true });
+      if (t.dataset.reais) ir('treino', { modo: 'reais' });
+      else if (t.dataset.treinar) ir('treino', { tema: t.dataset.treinar, auto: true });
       else if (t.dataset.resumo) ir('resumos', { tema: t.dataset.resumo });
       else ir(t.dataset.ir);
     };
@@ -319,6 +343,7 @@
               <option value="novas">Inéditas primeiro</option>
               <option value="aleatorio">Aleatório</option>
               <option value="erradas">Só as que errei</option>
+              <option value="reais">★ Só questões reais da Fuvest (${REAIS.length})</option>
               <option value="dificeis">Só difíceis</option>
               ${Object.entries(GERADORES).map(([k, g]) => `<option value="gen:${k}">${esc(g.nome)}</option>`).join('')}
             </select></label>
@@ -337,6 +362,7 @@
       if (modo.startsWith('gen:')) return { gerador: GERADORES[modo.slice(4)], qtd };
       let qs = todasQuestoes().filter(q => !tema || q.tema === tema);
       if (modo === 'erradas') qs = qs.filter(q => S.q[q.id] && S.q[q.id].e > 0).sort((a, b) => (S.q[b.id].e - S.q[b.id].a) - (S.q[a.id].e - S.q[a.id].a));
+      else if (modo === 'reais') qs = shuffle(qs.filter(q => q.real));
       else if (modo === 'dificeis') qs = shuffle(qs.filter(q => (q.dif || 2) === 3));
       else if (modo === 'novas') qs = shuffle(qs.filter(q => !S.q[q.id])).concat(shuffle(qs.filter(q => S.q[q.id])).sort((a, b) => (S.q[a.id].ult ?? 0) - (S.q[b.id].ult ?? 0)));
       else qs = shuffle(qs);
@@ -504,9 +530,24 @@
           <label>Minutos por questão <select id="sm-t"><option>2</option><option selected>3</option><option>4</option></select></label>
           <button class="btn" id="sm-ir">Iniciar simulado</button>
         </div>
-        <p class="dica">Provas objetivas da Fuvest costumam ter várias horas de duração; treinar com ~3 min por questão ajuda a sobrar tempo para revisar o gabarito. Confira o tempo real no edital.</p>
-      </section>`;
+        <p class="dica">A prova real de 2025 teve 4 horas para 60 objetivas e 1 dissertativa (cerca de 3 min por objetiva, com folga para a dissertativa).</p>
+      </section>
+      ${PROVA_REAL ? `<section class="card destaque">
+        <h2>★ Refazer a prova real: ${esc(PROVA_REAL.nome)}</h2>
+        <p>${REAIS.length} questões oficiais, na ordem e com as alternativas exatamente como na prova, corrigidas pelo gabarito oficial da Fuvest. Tempo: ${Math.round(REAIS.length * 3)} minutos (3 min por questão).</p>
+        <p class="dica">Ficaram de fora as questões que dependem de imagens ou de textos longos de terceiros; resolva-as no <a href="${esc(PROVA_REAL.url)}" target="_blank" rel="noopener">PDF oficial da prova</a>.</p>
+        <div class="acoes"><button class="btn" id="sm-real">Iniciar prova real</button></div>
+      </section>
+      <section class="card">
+        <h2>Questão dissertativa da prova 2025</h2>
+        <pre class="cod texto">${esc(PROVA_REAL.dissertativa.enun)}</pre>
+        <textarea id="sm-diss" rows="8" placeholder="Escreva sua resposta aqui (fica salva neste navegador) e só depois compare com a resposta esperada."></textarea>
+        <details class="gabarito-diss"><summary>Ver resposta esperada e critérios oficiais</summary><pre class="cod texto">${esc(PROVA_REAL.dissertativa.resposta)}</pre></details>
+      </section>` : ''}`;
     $('#sm-ir').onclick = () => iniciarSimulado(Number($('#sm-n').value), Number($('#sm-t').value));
+    const br = $('#sm-real'); if (br) br.onclick = () => iniciarSimulado(REAIS.length, 3, REAIS.slice().sort((a, b) => a.n - b.n));
+    const ds = $('#sm-diss');
+    if (ds) { ds.value = S.diss || ''; ds.oninput = () => { S.diss = ds.value; salvar(); }; }
   }
 
   function sortearPorPeso(n) {
@@ -521,8 +562,8 @@
     return shuffle(escolhidas.slice(0, n));
   }
 
-  function iniciarSimulado(n, minPorQ) {
-    const qs = sortearPorPeso(n).map(preparar);
+  function iniciarSimulado(n, minPorQ, fixas) {
+    const qs = fixas ? fixas.map(q => preparar(q, true)) : sortearPorPeso(n).map(q => preparar(q));
     const resp = new Array(qs.length).fill(null);
     const dur = qs.length * minPorQ * 60;
     const inicio = Date.now();
@@ -559,7 +600,7 @@
         const t = porTema[p.q.tema] || (porTema[p.q.tema] = { a: 0, n: 0 }); t.n++; if (ok) t.a++;
         if (resp[k] != null) registrarQuestao(p.q, ok, 999, 'sim');
       });
-      S.sims.push({ data: new Date().toLocaleString('pt-BR'), n: qs.length, a, tempo });
+      S.sims.push({ data: new Date().toLocaleString('pt-BR') + (fixas ? ' · prova real 2025' : ''), n: qs.length, a, tempo });
       salvar();
       main.innerHTML = `
         <section class="card resultado">

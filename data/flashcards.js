@@ -73,5 +73,22 @@ window.FLASHCARDS = [
   { id: 'fc-rl-04', tema: 'rl', f: 'Negação de p → q', v: 'p ∧ ¬q' },
   // PT
   { id: 'fc-pt-01', tema: 'pt', f: '"Haver" no sentido de existir', v: 'Impessoal, sempre no singular: "Havia problemas", "Deve haver soluções"' },
+  // Temas cobrados na prova real de 2025
+  { id: 'fc-office-01', tema: 'office', f: 'Como gerar sumário automático no Word?', v: 'Aplicar estilos Título 1/2/3 e usar Referências → Sumário' },
+  { id: 'fc-office-02', tema: 'office', f: 'Dias entre A2 (início) e B2 (fim) no Excel', v: '=B2-A2 (datas são números seriais)' },
+  { id: 'fc-office-03', tema: 'office', f: 'Reordenar animações no PowerPoint', v: 'Animações → Painel de Animação → arrastar' },
+  { id: 'fc-office-04', tema: 'office', f: 'Requisitos da coautoria no Office 365', v: 'Arquivo no OneDrive/SharePoint + permissão de edição' },
+  { id: 'fc-elet-01', tema: 'elet', f: 'Potência e energia', v: 'P = V·I · E = P·t (kWh = kW × h)' },
+  { id: 'fc-elet-02', tema: 'elet', f: 'Resistência de um fio', v: 'R = ρ·L/A, com A = π·r² (raio!)' },
+  { id: 'fc-elet-03', tema: 'elet', f: 'Lei de Coulomb', v: 'F = k·Q1·Q2/d², k ≈ 9×10⁹ N·m²/C²' },
+  { id: 'fc-usp-01', tema: 'usp', f: 'Quem escolhe o Controlador-Geral da USP?', v: 'O Reitor, com aprovação do Conselho Universitário' },
+  { id: 'fc-usp-02', tema: 'usp', f: 'Há hierarquia entre Escola, Faculdade e Instituto na USP?', v: 'Não: as denominações são equivalentes' },
+  { id: 'fc-redes-11', tema: 'redes', f: 'Simplex × half-duplex × full-duplex', v: 'Um sentido (TV) · alternado (walkie-talkie) · simultâneo (Ethernet)' },
+  { id: 'fc-redes-12', tema: 'redes', f: 'PAN < LAN < CAN < MAN < WAN', v: 'Pessoal, local, campus, metropolitana, longa distância (entre países)' },
+  { id: 'fc-so-07', tema: 'so', f: 'Comandos cmd × bash', v: 'dir↔ls · copy↔cp · move↔mv · del↔rm · tasklist↔ps · taskkill↔kill · cls↔clear' },
+  { id: 'fc-gov-05', tema: 'gov', f: 'Prioridade de chamado (matriz)', v: 'Impacto × Urgência' },
+  { id: 'fc-lgpd-05', tema: 'lgpd', f: 'Incidente com dados pessoais: o que o controlador faz?', v: 'Comunica a ANPD e os titulares (art. 48)' },
+  { id: 'fc-lgpd-06', tema: 'lgpd', f: 'Medida técnica × administrativa (LGPD)', v: 'Técnica: criptografia, controle de acesso lógico · Administrativa: políticas, contratos, treinamentos' },
+  { id: 'fc-hw-05', tema: 'hw', f: 'Manutenção preventiva × corretiva × preditiva', v: 'Programada · após a falha · por monitoramento (ideal p/ falhas intermitentes)' },
   { id: 'fc-pt-02', tema: 'pt', f: 'Truque da crase', v: 'Troque por palavra masculina: se virar "ao", use "à"' }
 ];

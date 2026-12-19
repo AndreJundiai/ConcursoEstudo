@@ -1,22 +1,66 @@
-// Temas típicos dos editais de TI da Fuvest (Técnico de Informática, Analista de Sistemas/TI da USP).
-// "peso" é uma estimativa inicial de relevância (1 a 3). Ajuste no Painel conforme o edital do seu concurso.
+// Temas dos editais de TI da Fuvest (Técnico de Informática, Analista de Sistemas/TI da USP).
+// Pesos calibrados pela prova REAL de Técnico de Informática USP 2025 (RH 061/2025): redes, SO, matemática e
+// português dominaram; BD, programação, engenharia de software e web NÃO foram cobrados (peso 1 — suba para Analista).
 window.TEMAS = [
   { id: 'redes', nome: 'Redes de Computadores', peso: 3 },
-  { id: 'so',    nome: 'Sistemas Operacionais (Linux/Windows)', peso: 2 },
-  { id: 'bd',    nome: 'Banco de Dados e SQL', peso: 3 },
-  { id: 'prog',  nome: 'Algoritmos e Programação', peso: 3 },
-  { id: 'es',    nome: 'Engenharia de Software e Ágil', peso: 2 },
-  { id: 'seg',   nome: 'Segurança da Informação', peso: 3 },
-  { id: 'web',   nome: 'Desenvolvimento Web', peso: 2 },
-  { id: 'hw',    nome: 'Arquitetura e Hardware', peso: 1 },
-  { id: 'gov',   nome: 'Governança, ITIL e Nuvem', peso: 1 },
-  { id: 'lgpd',  nome: 'LGPD e Legislação', peso: 2 },
-  { id: 'rl',    nome: 'Raciocínio Lógico e Matemática', peso: 2 },
-  { id: 'pt',    nome: 'Língua Portuguesa', peso: 2 }
+  { id: 'so',    nome: 'Sistemas Operacionais (Linux/Windows)', peso: 3 },
+  { id: 'rl',    nome: 'Matemática e Raciocínio Lógico', peso: 3 },
+  { id: 'pt',    nome: 'Língua Portuguesa', peso: 3 },
+  { id: 'office', nome: 'Informática Básica (Office 365)', peso: 2 },
+  { id: 'hw',    nome: 'Hardware, Manutenção e Suporte', peso: 2 },
+  { id: 'gov',   nome: 'ITIL, Chamados e Nuvem', peso: 2 },
+  { id: 'lgpd',  nome: 'LGPD e Marco Civil', peso: 2 },
+  { id: 'elet',  nome: 'Eletricidade Básica', peso: 2 },
+  { id: 'usp',   nome: 'Legislação USP e Atualidades', peso: 2 },
+  { id: 'seg',   nome: 'Segurança da Informação', peso: 1 },
+  { id: 'bd',    nome: 'Banco de Dados e SQL', peso: 1 },
+  { id: 'prog',  nome: 'Algoritmos e Programação', peso: 1 },
+  { id: 'es',    nome: 'Engenharia de Software e Ágil', peso: 1 },
+  { id: 'web',   nome: 'Desenvolvimento Web', peso: 1 }
 ];
 
 // Resumos rápidos ("o que mais cai") por tema. HTML confiável, escrito à mão.
 window.RESUMOS = {
+
+  office: `
+<h3>Word</h3>
+<ul><li><b>Sumário automático</b>: aplique os estilos <b>Título 1, Título 2, Título 3</b> e use Referências → Sumário. Os mesmos estilos alimentam o Painel de Navegação.</li>
+<li>Quebra de página: Ctrl+Enter. Controlar alterações: guia Revisão.</li></ul>
+<h3>Excel</h3>
+<ul><li>Datas são números seriais (1 = 1 dia): dias entre datas = <code>=B2-A2</code>. <code>DATADIF(início;fim;"d")</code> também existe (o nome não é “DIFDATAS”).</li>
+<li>Separador de argumentos no Excel em português: <b>;</b> · Referência absoluta: <code>$A$1</code> (F4 alterna).</li>
+<li>Funções que mais caem: SOMA, MÉDIA, SE, CONT.SE, SOMASE, PROCV/PROCX, HOJE, AGORA, CONCATENAR, ARRED.</li></ul>
+<h3>PowerPoint</h3>
+<ul><li>Reordenar animações: Animações → <b>Painel de Animação</b> (arrastar ou Mover para Frente/Trás). Transições são efeitos <i>entre</i> slides.</li></ul>
+<h3>Office 365 na nuvem</h3>
+<ul><li><b>Coautoria</b>: várias pessoas editando ao mesmo tempo um arquivo salvo no <b>OneDrive ou SharePoint</b>, com permissão de edição. Funciona no navegador, com fórmulas e gráficos.</li>
+<li>Compartilhar por link mantém o formato original (não vira PDF).</li></ul>`,
+
+  usp: `
+<h3>O que a prova de 2025 cobrou</h3>
+<ul><li><b>Controlador-Geral</b>: escolhido pelo Reitor e aprovado pelo Conselho Universitário (Q19).</li>
+<li><b>Comissão de Legislação e Recursos (CLR)</b>: no recurso contra indeferimento de inscrição em concurso docente, depois do juízo de retratação da Congregação e da Procuradoria Geral, a decisão da CLR é <b>definitiva</b> (Q20).</li>
+<li><b>Escola, Faculdade, Instituto</b>: denominações equivalentes; <b>não há hierarquia</b> entre as Unidades (Q21).</li></ul>
+<h3>Estrutura geral</h3>
+<ul><li><b>Conselho Universitário (Co)</b>: órgão máximo deliberativo da USP. <b>Reitor</b>: dirige a Universidade.</li>
+<li><b>Congregação</b>: órgão máximo de cada Unidade; o Diretor dirige a Unidade.</li></ul>
+<p class="dica">Leia o Estatuto e o Regimento Geral da USP indicados no edital: a banca cobra detalhes literais (quem escolhe, quem aprova, se cabe recurso).</p>
+<h3>Atualidades</h3>
+<p>Caem fatos culturais e políticos dos meses anteriores à prova (em 2025: Ana Maria Gonçalves na ABL e “Um Defeito de Cor”, falas de Pepe Mujica, celulares nas escolas). Leia um resumo de notícias por semana.</p>`,
+
+  elet: `
+<h3>Fórmulas que a prova usou</h3>
+<ul><li><b>Potência</b>: P = V·I = R·I² = V²/R (watts).</li>
+<li><b>Energia</b>: E = P·t. Em kWh: P (kW) × horas. Ex.: 120 V × 2 A = 240 W = 0,24 kW; × 10 h × 30 dias = 72 kWh/mês.</li>
+<li><b>Lei de Ohm</b>: V = R·I.</li>
+<li><b>Resistência de um fio</b>: R = ρ·L/A, A = π·r² (use o <b>raio</b>; diâmetro 2 mm → r = 10⁻³ m).</li>
+<li><b>Lei de Coulomb</b>: F = k·Q1·Q2/d², k ≈ 9×10⁹ N·m²/C².</li>
+<li>Série: R = R1 + R2; corrente igual. Paralelo: 1/R = 1/R1 + 1/R2; tensão igual.</li></ul>
+<h3>Cargas e fator de potência</h3>
+<ul><li>Resistivas: fornos, aquecedores, chuveiros. Indutivas: motores, compressores, transformadores. Capacitivas: bancos de capacitores.</li>
+<li>Bancos de capacitores compensam cargas indutivas e elevam o fator de potência.</li></ul>
+<h3>Instalações</h3>
+<p>Cabos de dados blindados (STP/FTP), dutos de energia separados dos de dados, aterramento em todos os pontos (prova 2025, Q50).</p>`,
   redes: `
 <h3>Modelo OSI × TCP/IP</h3>
 <table><tr><th>OSI</th><th>Exemplos</th><th>PDU</th></tr>

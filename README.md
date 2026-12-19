@@ -27,6 +27,15 @@ O progresso fica salvo no navegador (localStorage). Use **Dados → Exportar pro
 
 ## Conteúdo incluído
 
+- **45 questões REAIS** da prova **Fuvest 2025 · Técnico de Informática USP (Edital RH 061/2025)**, transcritas
+  da [prova oficial](https://www.fuvest.br/wp-content/uploads/drh2025-outubro-061-prova-resposta-TIF-tecnicodeinformatica.pdf)
+  e corrigidas pelo gabarito oficial (publicado em 13/10/2025), com comentários de estudo. Ficaram de fora as
+  questões que dependem de imagens (11, 12, 17, 45, 59) ou de textos longos de terceiros (01–08, 10, 13).
+- **Modo "Refazer a prova real"** no Simulado: as 45 questões na ordem e com as alternativas originais.
+- **Questão dissertativa 2025** com a resposta esperada e os critérios oficiais.
+- **Raio-X da prova** no Painel: quantas questões caíram de cada assunto. Os pesos dos temas foram
+  calibrados por ela — nesse cargo, BD, programação e web não caíram.
+
 - **96 questões autorais** no formato da banca (5 alternativas), em 12 temas: Redes, Sistemas
   Operacionais, Banco de Dados/SQL, Algoritmos e Programação, Engenharia de Software/Ágil,
   Segurança, Web, Hardware, Governança/ITIL/Nuvem, LGPD, Raciocínio Lógico e Português.
