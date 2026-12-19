@@ -19,7 +19,47 @@
   const padrao = () => ({ q: {}, f: {}, dias: {}, sims: [], custom: [], pesos: {}, meta: 30, gen: {} });
   let S;
   try { S = Object.assign(padrao(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = padrao(); }
-  const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* armazenamento cheio/bloqueado */ } };
+  let nuvem = null, timerNuvem = null, gravando = false, pendenteNuvem = false;
+  const salvar = () => {
+    S.salvoEm = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* armazenamento cheio/bloqueado */ }
+    if (nuvem) { clearTimeout(timerNuvem); timerNuvem = setTimeout(gravarNuvem, 1500); }
+  };
+  async function gravarNuvem() {
+    if (!nuvem) return;
+    if (gravando) { pendenteNuvem = true; return; }
+    gravando = true;
+    try { await nuvem.set({ json: JSON.stringify(S), salvoEm: S.salvoEm || Date.now() }); statusNuvem('Progresso salvo na sua conta'); }
+    catch (e) { statusNuvem('Salvo só neste navegador'); }
+    gravando = false;
+    if (pendenteNuvem) { pendenteNuvem = false; gravarNuvem(); }
+  }
+  function statusNuvem(t) { const el = document.getElementById('nuvem'); if (el) el.textContent = t; }
+  // Conecta ao armazenamento da conta (quando a página roda como artefato no Claude).
+  (async function conectarNuvem() {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc('data/users/' + id + '/estado/progresso');
+      const snap = await ref.get();
+      if (snap.exists) {
+        const d = snap.data();
+        if ((d.salvoEm || 0) > (S.salvoEm || 0)) {
+          S = Object.assign(padrao(), JSON.parse(d.json));
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+          nuvem = ref; statusNuvem('Progresso carregado da sua conta');
+          if (!document.querySelector('.questao') && !document.querySelector('.flash')) ir(viewAtual);
+          return;
+        }
+      } else if (snap.metadata && snap.metadata.fromCache) return; // sem resposta do servidor: não sobrescreve
+      nuvem = ref;
+      if ((S.salvoEm || 0) > ((snap.exists && snap.data().salvoEm) || 0)) gravarNuvem();
+      else statusNuvem('Progresso salvo na sua conta');
+    } catch (e) { /* fica só no navegador */ }
+  })();
 
   const todasQuestoes = () => QUESTOES.concat(S.custom || []);
   const questaoPorId = id => todasQuestoes().find(q => q.id === id);
@@ -108,6 +148,20 @@
     $('#badge-rev').textContent = p ? p : '';
   }
 
+  // ================= Diálogo (confirm/alert não funcionam em artefatos) =================
+  function perguntar(texto, okTxt, aoConfirmar) {
+    const fundo = document.createElement('div');
+    fundo.className = 'modal-fundo';
+    fundo.innerHTML = `<div class="modal card" role="dialog" aria-modal="true"><p>${esc(texto)}</p>
+      <div class="acoes">${aoConfirmar ? `<button class="btn" data-m="ok">${esc(okTxt || 'Confirmar')}</button><button class="btn sec" data-m="nao">Cancelar</button>` : '<button class="btn" data-m="nao">OK</button>'}</div></div>`;
+    const fechar = () => { fundo.remove(); document.removeEventListener('keydown', esc_, true); };
+    const esc_ = e => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
+    fundo.onclick = e => { const b = e.target.closest('[data-m]'); if (e.target === fundo || (b && b.dataset.m === 'nao')) fechar(); else if (b) { fechar(); aoConfirmar(); } };
+    document.addEventListener('keydown', esc_, true);
+    document.body.appendChild(fundo);
+    fundo.querySelector('button').focus();
+  }
+
   // ================= Navegação =================
   let viewAtual = 'painel';
   let limparView = null; // função de limpeza (timers) da view atual
@@ -126,7 +180,7 @@
   $('#nav').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) ir(b.dataset.view); });
 
   document.addEventListener('keydown', e => {
-    if (e.target.matches('input, textarea, select')) return;
+    if (e.target.matches('input, textarea, select') || document.querySelector('.modal-fundo')) return;
     if (teclas) teclas(e);
   });
 
@@ -529,7 +583,7 @@
       if (e.target.id === 'sm-prox') { if (i < qs.length - 1) { i++; render(); } else window.scrollTo(0, 0); }
       if (e.target.id === 'sm-fim') {
         const branco = resp.filter(x => x == null).length;
-        if (confirm(branco ? `Há ${branco} questões em branco. Entregar mesmo assim?` : 'Entregar o simulado?')) encerrar();
+        perguntar(branco ? `Há ${branco} questões em branco. Entregar mesmo assim?` : 'Entregar o simulado?', 'Entregar', encerrar);
       }
     };
     teclas = e => {
@@ -597,7 +651,17 @@
     return { id: String(q.id || 'imp-' + Date.now() + '-' + k), tema, dif: [1, 2, 3].includes(q.dif) ? q.dif : 2, enun: String(q.enun), cod: q.cod ? String(q.cod) : undefined, alt: alt.slice(0, 5), exp: String(q.exp || ''), fonte: q.fonte ? String(q.fonte) : undefined };
   }
 
-  function baixar(nome, obj) {
+  async function baixar(nome, obj) {
+    const texto = JSON.stringify(obj, null, 2);
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (dl) { await dl.save({ filename: nome, data: texto }); return; }
+    } catch (e) { /* recusado: tenta copiar */ }
+    if (window.claude) {
+      try { await navigator.clipboard.writeText(texto); perguntar('Backup copiado para a área de transferência. Cole em um arquivo .json para guardar.'); }
+      catch (e) { perguntar('Não foi possível salvar nem copiar o backup neste ambiente.'); }
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
     a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -633,13 +697,13 @@
     const lerArquivo = (input, cb) => { const f = input.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsText(f); };
     $('#d-imp').onclick = () => importar($('#d-json').value);
     $('#d-arq').onchange = e => lerArquivo(e.target, importar);
-    const li = $('#d-limpa-imp'); if (li) li.onclick = () => { if (confirm('Remover todas as questões importadas?')) { S.custom = []; salvar(); viewDados(); } };
+    const li = $('#d-limpa-imp'); if (li) li.onclick = () => { perguntar('Remover todas as questões importadas?', 'Remover', () => { S.custom = []; salvar(); viewDados(); }); };
     $('#d-exp').onclick = () => baixar(`concursoestudo-backup-${hoje()}.json`, S);
     $('#d-rest').onchange = e => lerArquivo(e.target, txt => {
       try { const o = JSON.parse(txt); if (typeof o !== 'object' || !o.q) throw new Error('arquivo não parece um backup'); S = Object.assign(padrao(), o); salvar(); ir('painel'); }
-      catch (err) { alert('Não foi possível restaurar: ' + err.message); }
+      catch (err) { perguntar('Não foi possível restaurar: ' + err.message); }
     });
-    $('#d-reset').onclick = () => { if (confirm('Apagar TODO o progresso, flashcards e questões importadas? Isso não pode ser desfeito.')) { S = padrao(); salvar(); ir('painel'); } };
+    $('#d-reset').onclick = () => perguntar('Apagar TODO o progresso, flashcards e questões importadas? Isso não pode ser desfeito.', 'Apagar tudo', () => { S = padrao(); salvar(); ir('painel'); });
   }
 
   const VIEWS = { painel: viewPainel, treino: viewTreino, revisao: viewRevisao, simulado: viewSimulado, cards: viewCards, resumos: viewResumos, erros: viewErros, dados: viewDados };
