@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConcursoEstudo — TI Fuvest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="logo">CE</span>
+      <div>
+        <strong>ConcursoEstudo</strong>
+        <small>TI · foco Fuvest</small>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-view="painel">Painel</button>
+      <button data-view="treino">Treinar</button>
+      <button data-view="revisao">Revisão <span id="badge-rev" class="badge"></span></button>
+      <button data-view="simulado">Simulado</button>
+      <button data-view="cards">Flashcards</button>
+      <button data-view="resumos">Resumos</button>
+      <button data-view="erros">Caderno de erros</button>
+      <button data-view="dados">Dados</button>
+    </nav>
+    <div class="pomodoro" id="pomodoro" title="Pomodoro: 25 min de foco, 5 de pausa">
+      <span id="pomo-fase">Foco</span>
+      <span id="pomo-tempo">25:00</span>
+      <button id="pomo-btn" aria-label="Iniciar/pausar">▶</button>
+      <button id="pomo-reset" aria-label="Reiniciar">↺</button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer class="rodape">
+    Questões autorais no estilo da banca, para treino. Confira sempre o edital do seu concurso.
+    Atalhos: <kbd>A</kbd>–<kbd>E</kbd> ou <kbd>1</kbd>–<kbd>5</kbd> responde · <kbd>Enter</kbd> avança · <kbd>Espaço</kbd> vira o cartão.
+  </footer>
+
+  <script src="data/temas.js"></script>
+  <script src="data/questoes.js"></script>
+  <script src="data/flashcards.js"></script>
+  <script src="js/geradores.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
